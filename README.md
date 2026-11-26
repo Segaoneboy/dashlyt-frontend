@@ -1,94 +1,73 @@
-# DashLyt - Сервис Дашбордов и аналитики
+# DashLyt — analytics dashboards for project teams
 
+[![Live demo](https://img.shields.io/badge/demo-live-2ea44f)](https://dashlyt-frontend.vercel.app)
+[![Next.js](https://img.shields.io/badge/Next.js-16-000)](https://nextjs.org)
+[![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6)](https://www.typescriptlang.org)
 
+![DashLyt landing](docs/screenshot.webp)
 
-> **DashLyt** это современный и удобный инструмент для управления задачами и визуализации проектных данных. 
+A team tool for tracking projects, tasks and workload: managers see dashboards with charts, employees
+see their own tasks and deadlines. Built as a two-person team project — **I led the work and built the
+backend**, my teammate built the marketing page and parts of the UI.
 
-## Команда проекта
+**Live demo:** https://dashlyt-frontend.vercel.app
 
-| Name | Role | Contact |
-|------|------|---------|
-| Сергей Пересыпкин | TeamLead & Backend разработчик | [Telegram](https://t.me/sega_oneboy) · [GitHub](https://github.com/Segaoneboy) |
-| Любовь Рыжова | Frontend разработчик |[GitHub](https://github.com/Loveerrr) |
+## My role
 
----
+| Area | What I did |
+|---|---|
+| Team lead | Split the scope, reviewed pull requests, kept the API contract stable for the UI |
+| Backend | Express + Drizzle ORM: auth with access/refresh tokens, role model (employee / project manager / team lead), tasks and project endpoints, analytics queries |
+| Frontend | WorkSpace module: task board, per-role endpoint selection, TanStack Query caching |
 
-## Проблемы и решения
+## Features
 
-### 1. Жесткие шаблоны
-- **Проблема:** Пользователю приходится видеть десятки полей и графиков, которые ему не нужны, что замедляет работу.
-- **DashLyt:** Модульная система позволяет сфокусироваться на актуальных данных, предоставляя только те виджеты и метрики, которые необходимы для текущей задачи.
+- **Auth** — JWT access + refresh, httpOnly cookies, guarded routes.
+- **Roles** — `employee`, `teamlead`, `hr`; the UI selects different endpoints and hides analytics
+  for employees.
+- **WorkSpace** — tasks per project with filtering, status changes and instant updates through
+  TanStack Query.
+- **Analytics** — project progress, workload and deadlines as Chart.js charts.
+- **Profile** — user card with role, team and project assignment.
 
-### 2. Состояние загрузки ресурсов
-- **Проблема:** Существующие системы не показывают реальную картину использования мощностей проекта
-- **DashLyt:** Интерактивные графики в реальном времени сопоставляют сроки и загрузку, подсвечивая критические точки, переработки и дефицит ресурсов.
-
-### 3. Сложность фильтрации
-- **Проблема:** Поиск нужных данных в больших проектах занимает много времени. Менеджеры тратят ресурс на «просеивание» информации вместо принятия решений.
-- **DashLyt:** Высокопроизводительная система контекстной фильтрации позволяет мгновенно приступить к работе.
-
-
----
-
-
-## Все функции
-
-- JWT Авторизация: Безопасный доступ с использованием Access и Refresh токенов.
-- Ролевая модель доступа: Разграничение прав между сотрудниками и менеджерами для защиты данных.
-- Интерактивные дашборды: Визуализация метрик проекта (графики выполнения задач, время выполнения).
-- Управление проектами и задачами: Полный цикл создания и редактирования сущностей с мгновенным обновлением через TanStack Query.
-
----
-
-## Tech Stack
+## Stack
 
 | Layer | Technology |
-|-------|----------|
-| Frontend | React · Next.js · TailwindCSS · Zustand · TanStack Query |
-|Backend | Express.js · Drizzle ORM |
+|---|---|
+| Framework | Next.js 16 (App Router), React 19 |
+| Language | TypeScript |
+| Styling | Tailwind CSS v4 |
+| Data | TanStack Query, Zustand |
+| Charts | Chart.js + react-chartjs-2 |
+| Backend | Express + Drizzle ORM (separate service) |
 
-
----
-
-## Architecture
-
-```
-┌──────────────┐      ┌────────────────────┐      ┌──────────────────┐
-│  Dashboard   │      │    WorkSpace       │      │ ProjectAnalytic  │
-│ (Controller) │────▶ │ (Task Management)  │      │ (Visualization)  │
-└──────┬───────┘      └────────────┬───────┘      └─────────┬────────┘
-       │                           │                        │
-       └───────────────────────────┴────────────────────────┘
-                    (State: selectedProjectId)
-```
-
----
-
-## Quick Start
+## Getting started
 
 ```bash
-# Клонируем репозиторий
-git clone https://github.com/Segaoneboy/dashlyt-frontend
-
-cd dashlyt-frontend
-
-# Устанавливаем все зависимости
 npm install
-
-# Запускаем приложение
-npm run dev
-
+npm run dev      # http://localhost:3000
 ```
 
----
+The app expects the DashLyt API at `/api/*` (same origin or a dev proxy). Without it, auth and
+data screens will not load.
+
+## Project structure
+
+```
+app/            routes: /, /auth, /dashboard, /workspace
+components/     UI modules (WorkSpace, dashboards, forms)
+store/          Zustand stores (session, selected project)
+providers/      QueryClient and session providers
+lib/            API client
+```
 
 ## Roadmap
 
-- [x] Реализация аналитического модуля на Chart.js.
-- [x] Ролевая модель доступа к API и UI-компонентам.
-- [x] Синхронизация состояний через Lifting State Up и TanStack Query.
-- [ ] Интеграция с новыми системами управления задачами.
-- [ ] Внедрение расширенных отчетов по производительности (Burn-down charts).
-- [ ] Оптимизация работы с большими списками задач (Virtualization).
+- [ ] Move the API into this repository or publish it as a package
+- [ ] Virtualised task lists for large projects
+- [ ] Burndown charts
+- [ ] E2E coverage of the role-based flows
 
----
+## License
+
+MIT
